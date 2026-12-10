@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tıklama Robotu – Yer İmi Kodu</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#0f172a;color:#e5e7eb;line-height:1.5}
+  main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:17px;margin:28px 0 8px}
+  p,li{font-size:15px}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:14px;margin:12px 0}
+  textarea{width:100%;height:110px;background:#0b1220;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+  button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:10px 14px;font:600 15px system-ui;cursor:pointer;margin-top:8px}
+  button:active{background:#1d4ed8}
+  a.bm{display:inline-block;background:#16a34a;color:#fff;text-decoration:none;border-radius:8px;padding:10px 14px;font-weight:600;margin-top:8px}
+  .muted{color:#9ca3af;font-size:13px}
+  code{background:#1f2937;padding:1px 6px;border-radius:5px}
+  .ok{color:#4ade80}
+</style>
+</head>
+<body>
+<main>
+  <h1>🖱️ Tıklama Robotu</h1>
+  <p class="muted">Bu sayfa, yer imine yapıştıracağın kodu otomatik üretir. Bu sayfanın adresi: <code id="base"></code></p>
+
+  <h2>1) Yer imi kodu (önce bunu dene)</h2>
+  <div class="card">
+    <p>Bu kod robotu bu sitedeki <code>clicker.js</code> dosyasından yükler. Dosyayı güncellersen yer imini değiştirmen gerekmez.</p>
+    <textarea id="loader" readonly></textarea>
+    <button id="copy1">Kodu kopyala</button>
+    <a class="bm" id="drag1" href="#">Tıklama Robotu</a>
+    <p class="muted">Bilgisayarda: yeşil düğmeyi yer imleri çubuğuna sürükle. Telefonda: kodu kopyala, tarifteki adımlarla yer imine yapıştır.</p>
+    <p id="msg1" class="ok"></p>
+  </div>
+
+  <h2>2) Tam kodlu yer imi (site dış kodu engellerse)</h2>
+  <div class="card">
+    <p>1. kod bir sitede "yüklenemedi" derse bunu kullan. Robotun bütün kodunu yer iminin içine koyar, dışarıdan bir şey yüklemez. Kod uzundur, bu normal.</p>
+    <textarea id="inline" readonly>Hazırlanıyor...</textarea>
+    <button id="copy2">Kodu kopyala</button>
+    <a class="bm" id="drag2" href="#">Tıklama Robotu (tam)</a>
+    <p id="msg2" class="ok"></p>
+  </div>
+
+  <h2>Hızlı kullanım</h2>
+  <ol>
+    <li>Forumu aç, yer imini çalıştır (adres çubuğuna yer iminin adını yaz, listeden yıldızlı yer imini seç). Köşede küçük bir kart çıkar.</li>
+    <li><b>● Kayıt</b>'a bas. Ekranda tıklamak istediğin yere dokun (bilgisayarda fareyle tıkla). “Sıra 1 için yazılsın mı?” sorusu çıkar: <b>Evet</b> yazar, <b>Hayır</b> atlar. Sırayla 2, 3… diye devam eder. Bitince <b>Bitir</b>'e bas.</li>
+    <li><b>Kaydet ekranı</b> açılır: ad yaz, <b>Kaydet</b> de. Sonra <b>📂 Kayıtlı</b>'dan ▶ Çalıştır ile aynı kombinasyonu tekrar başlatırsın.</li>
+    <li><b>Tur</b> sayısını kartın sağ altından ayarla, <b>▶ Başlat</b>'a bas. <b>⏸ Durdur</b> durdurur, <b>⏵ Devam</b> kaldığı yerden sürdürür.</li>
+    <li>Her tıklama arası en az 2 sn, her seferinde farklı süre (varsayılan 2–5 sn). Ayrıntılar için <b>⤢</b> ile büyüt.</li>
+  </ol>
+  <p class="muted">Robot gerçek fareni kullanmaz. İstediğin gibi fareyi kullanmaya devam edebilirsin, robotu sadece Durdur düğmesi durdurur. Ayrıntılı tarif için KURULUM-TR.md dosyasına bak.</p>
+</main>
+
+<script>
+(function () {
+  var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+  document.getElementById('base').textContent = base;
+
+  var loader =
+    "javascript:(function(){var s=document.createElement('script');" +
+    "s.charset='utf-8';s.src='" + base + "clicker.js?v='+Date.now();" +
+    "s.onerror=function(){alert('Robot yuklenemedi. Site dis kodu engelliyor olabilir: tam kodlu yer imini dene.')};" +
+    "(document.body||document.documentElement).appendChild(s)})();";
+
+  document.getElementById('loader').value = loader;
+  document.getElementById('drag1').href = loader;
+
+  function copy(text, msgId) {
+    var done = function () { document.getElementById(msgId).textContent = 'Kopyalandı ✓'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.getElementById(msgId === 'msg1' ? 'loader' : 'inline');
+      ta.focus(); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {
+        document.getElementById(msgId).textContent = 'Kutuya dokunup tümünü seç ve elle kopyala.';
+      }
+    }
+  }
+  document.getElementById('copy1').onclick = function () { copy(document.getElementById('loader').value, 'msg1'); };
+  document.getElementById('copy2').onclick = function () { copy(document.getElementById('inline').value, 'msg2'); };
+  ['loader', 'inline'].forEach(function (id) {
+    document.getElementById(id).addEventListener('focus', function () { this.select(); });
+  });
+
+  fetch('clicker.js?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (src) {
+    var compact = src.split('\n').map(function (l) { return l.replace(/^\s+/, ''); })
+                     .filter(function (l) { return l.length; }).join('\n');
+    var code = 'javascript:' + encodeURIComponent('(function(){' + compact + '\n})();');
+    document.getElementById('inline').value = code;
+    document.getElementById('drag2').href = code;
+  }).catch(function () {
+    document.getElementById('inline').value = 'clicker.js okunamadı. Sayfayı yenile.';
+  });
+})();
+</script>
+</body>
+</html>
